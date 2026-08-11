@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useHAStore } from '../stores/ha'
 
 const ha = useHAStore()
+const greeting = computed(() => ha.entities['sun.sun']?.state === 'above_horizon' ? 'Добрый день' : 'Добрый вечер')
 const outdoorTemp = ref('+5°')
 let timer: any = null
 
@@ -25,7 +26,7 @@ onUnmounted(() => clearInterval(timer))
   <div class="card hero">
     <div class="hero-inner">
       <div class="hero-left">
-        <div class="hero-greeting">Добрый день, Михаил</div>
+        <div class="hero-greeting">{{ greeting }}, Домик</div>
         <div class="hero-title">{{ ha.connected ? 'Система работает' : 'Часть устройств offline' }}</div>
         <div class="hero-temps">
           <div class="hero-temp"><div class="hero-temp-val indoor">22°</div><div class="hero-temp-lbl">Дома</div></div>
