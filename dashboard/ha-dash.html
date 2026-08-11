@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<!-- saved from url=(0044)http://213.21.222.43:8124/local/ha-dash.html -->
+<html lang="ru"><head>
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart New Domik — Home Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#F5F4F1;--card:#FFFFFF;--border:#E8E6E1;--brand:#2E8A68;--accent:#D4943A;--coral:#E07A5F;--ink:#1A1D21}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#D1CCC4;border-radius:3px}
+
+.topbar{background:linear-gradient(160deg,#0D1114 0%,#181D23 40%,#1F262E 100%);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:32px;height:32px;border-radius:9px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:14px}
+.topbar-title{font-size:15px;font-weight:800;line-height:1.1}
+.topbar-sub{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em}
+.topbar-right{display:flex;align-items:center;gap:12px;font-size:10px;color:rgba(255,255,255,.4)}
+.topbar-dot{width:7px;height:7px;border-radius:50%}
+.topbar-dot.online{background:#4FA882;box-shadow:0 0 8px rgba(46,138,104,.5)}
+.topbar-dot.offline{background:#E07A5F;box-shadow:0 0 8px rgba(224,122,95,.5)}
+.topbar-time{font-variant-numeric:tabular-nums}
+
+.main{max-width:860px;margin:0 auto;padding:16px 12px 32px;display:flex;flex-direction:column;gap:10px}
+
+.card.hero{background:linear-gradient(160deg,#0D1114 0%,#181D23 40%,#1F262E 100%);color:#fff;border-radius:18px;padding:22px 20px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.hero::after{content:'';position:absolute;top:-40px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(46,138,104,.15),transparent 60%)}
+.hero-inner{position:relative;z-index:1;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hero-left{flex:1;min-width:200px}
+.hero-right{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.hero-greeting{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.04em;font-weight:600;margin-bottom:6px}
+.hero-title{font-size:20px;font-weight:800;line-height:1.2;margin-bottom:10px}
+.hero-temps{display:flex;gap:16px;padding-top:10px}
+.hero-temp{text-align:center}
+.hero-temp-val{font-size:20px;font-weight:800;line-height:1}
+.hero-temp-val.indoor{color:#fff}
+.hero-temp-val.outdoor{color:var(--coral)}
+.hero-temp-val.boiler{color:var(--accent)}
+.hero-temp-lbl{font-size:8px;color:rgba(255,255,255,.3);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+/* Scene buttons in hero */
+.hscene{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);cursor:pointer;transition:all .2s;min-width:56px;user-select:none}
+.hscene:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
+.hscene.active{border-color:var(--brand);background:rgba(46,138,104,.18)}
+.hscene-ico{font-size:13px;color:rgba(255,255,255,.35);transition:all .2s}
+.hscene.active .hscene-ico,.hscene:hover .hscene-ico{color:var(--brand)}
+.hscene-lbl{font-size:8px;color:rgba(255,255,255,.3);font-weight:500;text-align:center;line-height:1.2}
+.hscene.active .hscene-lbl{color:rgba(255,255,255,.6)}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;transition:box-shadow .2s}
+.card-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.card-header-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.card-header-icon.ok{background:#EEF6F2;color:var(--brand)}
+.card-header-icon.warn{background:#FFFBEB;color:#F59E0B}
+.card-header-icon.info{background:#EFF6FF;color:#3B82F6}
+.card-header-icon.off{background:#F0EEEA;color:#B8B2A8}
+.card-header-icon.danger{background:#FEF2F2;color:#DC2626}
+.card-header-text{flex:1;min-width:0}
+.card-title{font-size:13px;font-weight:700;color:var(--ink)}
+.card-sub{font-size:10px;color:#9CA3AF;margin-top:1px}
+
+.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9CA3AF;margin-bottom:4px;padding-left:1px}
+
+.dev-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #F0EEEA;min-height:52px}
+.dev-row:hover{background:#FAF9F7}
+.dev-row-name{font-size:12px;font-weight:600;line-height:1.3}
+.dev-row-sub{font-size:10px;color:#9CA3AF}
+.dev-row-val{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+
+.toggle-track{width:44px;height:25px;background:#E5E2DC;border-radius:13px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.toggle-track.active{background:var(--brand)}
+.toggle-thumb{width:21px;height:21px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.toggle-track.active .toggle-thumb{transform:translateX(19px)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 16px 12px;border-top:1px solid #F0EEEA}
+@media(max-width:400px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat-cell{background:#FAF9F7;border-radius:10px;padding:8px 10px;text-align:center}
+.stat-cell-val{font-size:14px;font-weight:800;color:var(--ink)}
+.stat-cell-lbl{font-size:8px;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:10px;font-size:9px;font-weight:700}
+.badge.online{background:#EEF6F2;color:var(--brand)}
+.badge.offline{background:#FEF2F2;color:#DC2626}
+.badge.warn{background:#FFFBEB;color:#F59E0B}
+
+/* Safety */
+.safety-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.safety-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.safety-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;background:var(--card);border:1px solid var(--border);border-radius:12px;text-align:center;transition:all .2s}
+.safety-dot{width:10px;height:10px;border-radius:50%}
+.safety-dot.ok{background:var(--brand);box-shadow:0 0 6px rgba(46,138,104,.4)}
+.safety-icon{font-size:18px;color:#6B7280}
+.safety-name{font-size:11px;font-weight:600}
+.safety-st{font-size:10px;color:var(--brand);font-weight:500}
+
+/* Cameras */
+.cameras-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.cameras-grid{grid-template-columns:1fr}}
+.camera-box{border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#0a0a0a}
+.camera-box .cam-bg{width:100%;height:100%;object-fit:cover}
+.cam-ir .cam-bg{filter:grayscale(100%) sepia(15%) hue-rotate(75deg) saturate(180%) contrast(1.4) brightness(.65)}
+.cam-ir-overlay{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,80,.03) 2px,rgba(0,255,80,.03) 4px);pointer-events:none}
+.cam-ir-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%);pointer-events:none}
+.cam-badge{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:3px 8px;border-radius:6px}
+.cam-model{position:absolute;top:10px;right:10px;font-size:8px;color:rgba(255,255,255,.3)}
+.cam-info{position:absolute;bottom:0;left:0;right:0;padding:14px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.cam-name{font-size:12px;font-weight:600;color:#fff}
+.cam-sub{font-size:9px;color:rgba(255,255,255,.45);margin-top:2px}
+
+/* Boiler */
+.boiler-stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:500px){.boiler-stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.boiler-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;transition:all .2s}
+.boiler-stat-val{font-size:26px;font-weight:800;line-height:1}
+.boiler-stat-val.supply{color:var(--accent)}
+.boiler-stat-val.outdoor{color:var(--coral)}
+.boiler-stat-val.target{color:var(--brand)}
+.boiler-stat-lbl{font-size:8px;color:#9CA3AF;margin-top:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.boiler-ctrl{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,#EEF6F2,#E6F2EC);border:1px solid #C5E2D3;border-radius:14px;margin:0 16px 12px}
+.boiler-ctrl-lbl{font-size:12px;font-weight:700;color:var(--brand)}
+.boiler-ctrl-sub{font-size:9px;color:#6B7280}
+.boiler-ctrl button{width:36px;height:36px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.boiler-ctrl button:hover{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(46,138,104,.25)}
+.boiler-ctrl .target-val{font-size:28px;font-weight:800;width:60px;text-align:center;color:var(--ink)}
+
+/* Spark charts */
+.spark-section{border-top:1px solid #F0EEEA;padding:10px 16px 8px}
+.spark-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--brand);padding:4px 0}
+.spark-toggle i{transition:transform .3s;font-size:10px}
+.spark-toggle.open i{transform:rotate(180deg)}
+.spark-charts{display:none;padding-top:8px}
+.spark-charts.open{display:block}
+.spark-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spark-box{background:#FAF9F7;border-radius:10px;padding:10px}
+.spark-box-title{font-size:9px;color:#9CA3AF;margin-bottom:4px;display:flex;justify-content:space-between}
+.spark-box-title b{color:var(--ink);font-weight:700}
+.spark-bars{display:flex;align-items:flex-end;gap:1px;height:44px;position:relative}
+.spark-bar{flex:1;border-radius:1px 1px 0 0;min-height:2px}
+.spark-ticks{display:flex;justify-content:space-between;font-size:7px;color:#D1CCC4;margin-top:3px;padding:0 1px}
+
+.loading{text-align:center;padding:40px 20px;color:#9CA3AF}
+.spinner{width:32px;height:32px;border:3px solid #EDEAE5;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both}
+.pulse{animation:pulse2 1.5s ease-in-out infinite}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.5}}
+
+.refresh-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9CA3AF;font-size:12px;transition:all .2s}
+.refresh-btn:hover{color:var(--brand);border-color:var(--brand)}
+
+.toast{position:fixed;bottom:16px;right:16px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:12px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.18);transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);z-index:100;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+
+<script>
+(function(){
+  var LOGIN='NewDomik',PASS='SmartDomik',KEY='domik_auth_v2';
+  function showLogin(){
+    if(document.getElementById('auth-overlay'))return;
+    var ov=document.createElement('div');
+    ov.id='auth-overlay';
+    ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#1A1D21;z-index:99999;display:flex;align-items:center;justify-content:center';
+    ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:40px;max-width:320px;width:90%;font-family:Manrope,Inter,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)">'+
+      '<div style="font-size:24px;font-weight:800;color:#1A1D21;margin-bottom:8px">Smart New Domik</div>'+
+      '<div style="font-size:12px;color:#6B7280;margin-bottom:24px">Введите данные для входа</div>'+
+      '<input id="auth_login" type="text" placeholder="Логин" style="width:100%;padding:12px;border:1px solid #E5E2DC;border-radius:8px;margin-bottom:12px;font-size:14px;box-sizing:border-box">'+
+      '<input id="auth_pass" type="password" placeholder="Пароль" style="width:100%;padding:12px;border:1px solid #E5E2DC;border-radius:8px;margin-bottom:16px;font-size:14px;box-sizing:border-box">'+
+      '<button id="auth_btn" style="width:100%;padding:12px;background:#2E8A68;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Войти</button>'+
+      '<div id="auth_err" style="color:#E07A5F;font-size:12px;margin-top:12px;display:none;text-align:center">Неверный логин или пароль</div>'+
+    '</div>';
+    document.body.appendChild(ov);
+    setTimeout(function(){var el=document.getElementById('auth_login');if(el)el.focus()},100);
+    function checkAuth(){
+      var l=document.getElementById('auth_login').value;
+      var p=document.getElementById('auth_pass').value;
+      if(l===LOGIN&&p===PASS){
+        localStorage.setItem(KEY,'1');
+        ov.remove();
+        window.dispatchEvent(new Event('domik-auth-ok'));
+      }else{
+        var err=document.getElementById('auth_err');
+        err.style.display='block';
+        setTimeout(function(){err.style.display='none'},2000);
+      }
+    }
+    document.getElementById('auth_btn').onclick=checkAuth;
+    document.getElementById('auth_pass').onkeydown=function(e){if(e.key==='Enter')checkAuth()};
+    document.getElementById('auth_login').onkeydown=function(e){if(e.key==='Enter')document.getElementById('auth_pass').focus()};
+  }
+  function init(){
+    if(localStorage.getItem(KEY)==='1')return;
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',showLogin)}
+    else{showLogin()}
+  }
+  init();
+  window.domikLogout=function(){localStorage.removeItem(KEY);location.reload()};
+})();
+</script>
+
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo"><i class="fas fa-house"></i></div>
+    <div>
+      <div class="topbar-title">Smart New Domik</div>
+      <div class="topbar-sub">Home Assistant</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-status"><span class="topbar-dot online" id="haDot"></span><span id="haStatus">Online</span></span>
+    <span class="topbar-time" id="clock">17:10</span>
+      <button onclick="domikLogout()" style="background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);border-radius:6px;padding:6px 10px;font-size:11px;cursor:pointer;margin-right:8px" title="Выйти"><i class="fas fa-sign-out-alt"></i></button>
+    <button class="refresh-btn" onclick="fullReload()" title="Обновить"><i class="fas fa-arrows-rotate"></i></button>
+  </div>
+</div>
+
+<div class="main" id="mainContent"><div class="hero card anim" style="animation-delay: 0.03s;"><div class="hero-inner"><div class="hero-left"><div class="hero-greeting">Добрый день, Михаил</div><div class="hero-title">Часть устройств offline</div><div class="hero-temps"><div class="hero-temp"><div class="hero-temp-val indoor">22°</div><div class="hero-temp-lbl">Дома</div></div><div class="hero-temp"><div class="hero-temp-val outdoor" id="outdoor-temp">+5°</div><div class="hero-temp-lbl">Улица</div></div><div class="hero-temp"><div class="hero-temp-val boiler" id="boiler-room-temp">—°</div><div class="hero-temp-lbl">Котельная</div></div></div></div><div class="hero-right"><div class="hscene" id="hscene-leave" onclick="activateScene(&#39;leave&#39;)"><div class="hscene-ico"><i class="fas fa-door-open"></i></div><div class="hscene-lbl">Ухожу</div></div><div class="hscene" id="hscene-home" onclick="activateScene(&#39;home&#39;)"><div class="hscene-ico"><i class="fas fa-house"></i></div><div class="hscene-lbl">Я дома</div></div><div class="hscene" id="hscene-night" onclick="activateScene(&#39;night&#39;)"><div class="hscene-ico"><i class="fas fa-moon"></i></div><div class="hscene-lbl">Ночь</div></div><div class="hscene" id="hscene-guests" onclick="activateScene(&#39;guests&#39;)"><div class="hscene-ico"><i class="fas fa-champagne-glasses"></i></div><div class="hscene-lbl">Гости</div></div></div></div></div><div class="sec-label">Безопасность</div><div class="safety-grid"><div class="safety-item anim" style="animation-delay: 0.05s;"><div class="safety-dot ok"></div><i class="fas fa-droplet safety-icon"></i><div class="safety-name">Протечка</div><div class="safety-st">Сухо</div></div><div class="safety-item anim" style="animation-delay: 0.07s;"><div class="safety-dot ok"></div><i class="fas fa-fire safety-icon"></i><div class="safety-name">Дым</div><div class="safety-st">Норма</div></div><div class="safety-item anim" style="animation-delay: 0.09s;"><div class="safety-dot ok"></div><i class="fas fa-wind safety-icon"></i><div class="safety-name">Газ</div><div class="safety-st">Норма</div></div><div class="safety-item anim" style="animation-delay: 0.11s;"><div class="safety-dot ok"></div><i class="fas fa-door-closed safety-icon"></i><div class="safety-name">Дверь</div><div class="safety-st">Закрыта</div></div></div><div class="sec-label" style="margin-top:2px">Устройства</div><div class="card anim" style="animation-delay: 0.13s;"><div class="card-header"><div class="card-header-icon ok"><i class="fas fa-lightbulb"></i></div><div class="card-header-text"><div class="card-title">Выключатель света</div><div class="card-sub">2-канальный Zigbee · В сети</div></div><div class="badge online">В сети</div></div><div class="dev-row"><div style="flex:1;min-width:0"><div class="dev-row-name">Ванная</div><div class="dev-row-sub"></div></div><div class="toggle-track" onclick="toggleDevice(&#39;switch.0xa4c13882b2079b75_left&#39;)"><div class="toggle-thumb"></div></div><span style="font-size: 11px; font-weight: 600; width: 24px; text-align: right; color: rgb(156, 163, 175);">OFF</span></div><div class="dev-row"><div style="flex:1;min-width:0"><div class="dev-row-name">Не используется</div><div class="dev-row-sub"></div></div><div class="toggle-track active" onclick="toggleDevice(&#39;switch.0xa4c13882b2079b75_right&#39;)"><div class="toggle-thumb"></div></div><span style="font-size: 11px; font-weight: 600; width: 24px; text-align: right; color: var(--brand);">ON</span></div></div><div class="card anim" style="animation-delay: 0.15s;"><div class="card-header"><div class="card-header-icon ok"><i class="fas fa-bolt"></i></div><div class="card-header-text"><div class="card-title">Автомат (УЗМ)</div><div class="card-sub">Zigbee · В сети</div></div><span class="badge online">В сети</span><div class="toggle-track" onclick="toggleDevice(&#39;switch.0x781c9dfffe2207d7&#39;)"><div class="toggle-thumb"></div></div></div><div class="stats-grid"><div class="stat-cell power"><div class="stat-cell-val" id="breaker-power">—</div><div class="stat-cell-lbl">Мощность</div></div><div class="stat-cell voltage"><div class="stat-cell-val" id="breaker-voltage">—</div><div class="stat-cell-lbl">Напряжение</div></div><div class="stat-cell"><div class="stat-cell-val" id="breaker-current">—</div><div class="stat-cell-lbl">Ток</div></div></div><div class="stats-grid" style="border-top:none;padding-top:0;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat-cell"><div class="stat-cell-val">—</div><div class="stat-cell-lbl">Энергия</div></div><div class="stat-cell"><div class="stat-cell-val">—</div><div class="stat-cell-lbl">Температура</div></div></div><div class="spark-section"><div class="spark-toggle" onclick="toggleSpark(this,&#39;spark-charts-breaker&#39;)"><i class="fas fa-chevron-down"></i>Графики за 24ч</div><div class="spark-charts" id="spark-charts-breaker"><div class="spark-row"><div class="spark-box"><div class="spark-box-title">Температура <b>—</b></div><div class="spark-bars" id="spark-temp"><div class="spark-bar" style="height:44px;background:var(--coral);opacity:0.45" title="32.8"></div><div class="spark-bar" style="height:6px;background:var(--coral);opacity:0.46964285714285714" title="29.3"></div><div class="spark-bar" style="height:10px;background:var(--coral);opacity:0.4892857142857143" title="29.6"></div><div class="spark-bar" style="height:18px;background:var(--coral);opacity:0.5089285714285714" title="30.4"></div><div class="spark-bar" style="height:21px;background:var(--coral);opacity:0.5285714285714286" title="30.6"></div><div class="spark-bar" style="height:29px;background:var(--coral);opacity:0.5482142857142858" title="31.4"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.5678571428571428" title="31.8"></div><div class="spark-bar" style="height:34px;background:var(--coral);opacity:0.5875" title="31.8"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.6071428571428572" title="31.7"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.6267857142857143" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.6464285714285715" title="31.6"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.6660714285714286" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.6857142857142857" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.7053571428571429" title="31.6"></div><div class="spark-bar" style="height:31px;background:var(--coral);opacity:0.7250000000000001" title="31.6"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.7446428571428572" title="31.6"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.7642857142857142" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.7839285714285714" title="31.6"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.8035714285714286" title="31.7"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.8232142857142858" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.842857142857143" title="31.7"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.8625" title="31.6"></div><div class="spark-bar" style="height:33px;background:var(--coral);opacity:0.8821428571428571" title="31.7"></div><div class="spark-bar" style="height:31px;background:var(--coral);opacity:0.9017857142857143" title="31.6"></div><div class="spark-bar" style="height:32px;background:var(--coral);opacity:0.9214285714285715" title="31.6"></div><div class="spark-bar" style="height:31px;background:var(--coral);opacity:0.9410714285714287" title="31.5"></div><div class="spark-bar" style="height:30px;background:var(--coral);opacity:0.9607142857142859" title="31.4"></div><div class="spark-bar" style="height:30px;background:var(--coral);opacity:0.9803571428571429" title="31.5"></div></div><div class="spark-ticks"><span>29</span><span></span><span></span><span>33</span></div></div><div class="spark-box"><div class="spark-box-title">Напряжение <b>—</b></div><div class="spark-bars" id="spark-volt"><div class="spark-bar" style="height:41px;background:#3B82F6;opacity:0.45" title="225.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.47291666666666665" title="233.0"></div><div class="spark-bar" style="height:41px;background:#3B82F6;opacity:0.49583333333333335" title="228.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.51875" title="233.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.5416666666666667" title="234.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.5645833333333333" title="235.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.5875" title="232.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.6104166666666667" title="233.0"></div><div class="spark-bar" style="height:41px;background:#3B82F6;opacity:0.6333333333333333" title="227.0"></div><div class="spark-bar" style="height:41px;background:#3B82F6;opacity:0.65625" title="228.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.6791666666666667" title="233.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.7020833333333334" title="234.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.7250000000000001" title="231.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.7479166666666667" title="230.0"></div><div class="spark-bar" style="height:42px;background:#3B82F6;opacity:0.7708333333333334" title="231.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.79375" title="238.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.8166666666666667" title="235.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.8395833333333333" title="236.0"></div><div class="spark-bar" style="height:44px;background:#3B82F6;opacity:0.8625" title="241.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.8854166666666667" title="238.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.9083333333333334" title="237.0"></div><div class="spark-bar" style="height:44px;background:#3B82F6;opacity:0.9312500000000001" title="240.0"></div><div class="spark-bar" style="height:43px;background:#3B82F6;opacity:0.9541666666666666" title="237.0"></div><div class="spark-bar" style="height:6px;background:#3B82F6;opacity:0.9770833333333333" title="58.0"></div></div><div class="spark-ticks"><span>58</span><span></span><span></span><span>241</span></div></div></div></div></div></div><div class="sec-label" style="margin-top:6px">Отопление</div><div class="card anim" style="animation-delay: 0.17s;"><div class="card-header"><div class="card-header-icon ok"><i class="fas fa-temperature-half"></i></div><div class="card-header-text"><div class="card-title">SmartTherm · Котёл</div><div class="card-sub">Контроллер отопления</div></div><div class="badge online">В сети</div></div><div style="padding:0 16px 8px"><div class="boiler-stats-row"><div class="boiler-stat"><div class="boiler-stat-val supply">48°</div><div class="boiler-stat-lbl">Подача</div></div><div class="boiler-stat"><div class="boiler-stat-val" style="color:#6B7280;font-size:26px">38°</div><div class="boiler-stat-lbl">Обратка</div></div><div class="boiler-stat"><div class="boiler-stat-val outdoor">+5°</div><div class="boiler-stat-lbl">Улица</div></div><div class="boiler-stat"><div class="boiler-stat-val target">65°</div><div class="boiler-stat-lbl">Цель</div></div></div><div class="boiler-ctrl"><div style="margin-right:auto"><div class="boiler-ctrl-lbl">Температура котла</div><div class="boiler-ctrl-sub">SmartTherm</div></div><button onclick="adjBoiler(-1)"><i class="fas fa-minus"></i></button><span class="target-val" id="boiler-target">65°</span><button onclick="adjBoiler(1)"><i class="fas fa-plus"></i></button><span class="badge online" style="margin-left:auto">Горелка: Вкл</span></div><div class="spark-section" style="border-top:none;padding:0 0 8px"><div class="spark-toggle" onclick="toggleSpark(this,&#39;spark-charts-boiler&#39;)"><i class="fas fa-chevron-down"></i>Графики за 24ч</div><div class="spark-charts" id="spark-charts-boiler"><div class="spark-row"><div class="spark-box"><div class="spark-box-title">Температура котла <b>—°</b></div><div class="spark-bars" id="spark-boiler-temp"></div><div class="spark-ticks"></div></div><div class="spark-box"><div class="spark-box-title">Напряжение <b>—</b></div><div class="spark-bars" id="spark-boiler-volt"></div><div class="spark-ticks"></div></div></div></div></div></div></div><div class="sec-label" style="margin-top:6px">Камеры</div><div class="cameras-grid"><div class="camera-box anim" style="animation-delay: 0.19s;"><div class="cam-bg" style="background:linear-gradient(160deg,#1a2a1a 0%,#0d1a0d 50%,#1a1a0d 100%);display:flex;align-items:center;justify-content:center"><div style="text-align:center"><i class="fas fa-tree" style="font-size:40px;color:rgba(255,255,255,.06)"></i><div style="font-size:10px;color:rgba(255,255,255,.1);margin-top:6px">Участок</div></div></div><div class="cam-badge"><div class="live-dot"></div><span style="font-size:9px;color:#fff;font-weight:600">LIVE</span></div><div class="cam-model">Hikvision DS-2CV</div><div class="cam-info"><div class="cam-name">Участок — вход</div><div class="cam-sub">1080p · ИК 30м · IP67</div></div></div><div class="camera-box anim" style="animation-delay: 0.21s;"><div class="cam-bg" style="background:linear-gradient(160deg,#1a1a2a 0%,#0d0d1a 50%,#1a0d1a 100%);display:flex;align-items:center;justify-content:center"><div style="text-align:center"><i class="fas fa-door-open" style="font-size:40px;color:rgba(255,255,255,.06)"></i><div style="font-size:10px;color:rgba(255,255,255,.1);margin-top:6px">Видеозвонок</div></div></div><div class="cam-badge"><div class="live-dot"></div><span style="font-size:9px;color:#fff;font-weight:600">LIVE</span></div><div class="cam-model">Reolink 2K</div><div class="cam-info"><div class="cam-name">Видеозвонок</div><div class="cam-sub">2K · 180° · Wi-Fi</div></div></div><div class="camera-box cam-ir anim" style="animation-delay: 0.23s;"><div class="cam-bg" style="background:linear-gradient(160deg,#0a1a0a 0%,#050a05 50%,#0a0a0a 100%);display:flex;align-items:center;justify-content:center"><div style="text-align:center"><i class="fas fa-fire" style="font-size:40px;color:rgba(0,255,80,.05)"></i><div style="font-size:10px;color:rgba(0,255,80,.08);margin-top:6px">Котельная</div></div></div><div class="cam-ir-overlay"></div><div class="cam-ir-vignette"></div><div class="cam-badge"><div class="live-dot" style="background:#00ff50;box-shadow:0 0 6px rgba(0,255,80,.6)"></div><span style="font-size:9px;color:#00ff50;font-weight:600">REC</span></div><div class="cam-model" style="color:rgba(0,255,80,.4)">CAM-03</div><div class="cam-info"><div class="cam-name" style="color:rgba(0,255,80,.8)">Котельная — ИК</div><div class="cam-sub" style="color:rgba(0,255,80,.4)">Датчик движения · 24/7</div></div></div></div><div class="sec-label" style="margin-top:6px">Система</div><div class="card anim" style="animation-delay: 0.25s;"><div class="card-header"><div class="card-header-icon info"><i class="fas fa-sun" style="color:var(--accent)"></i></div><div class="card-header-text"><div class="card-title">Солнце</div><div class="card-sub">Световой день · Калужская область</div></div><span class="badge online">Над горизонтом</span></div><div class="stats-grid"><div class="stat-cell"><div class="stat-cell-val">09:01</div><div class="stat-cell-lbl">Рассвет</div></div><div class="stat-cell"><div class="stat-cell-val">21:08</div><div class="stat-cell-lbl">Закат</div></div><div class="stat-cell"><div class="stat-cell-val">08:40</div><div class="stat-cell-lbl">Заря</div></div></div><div style="padding:0 16px 12px;display:flex;justify-content:space-between;font-size:10px;color:#9CA3AF"><span>Световой день: <b style="color:var(--ink)">-11.9 ч</b></span><span style="color:var(--coral)">+18° днём</span><span style="color:#6B7280">+8° ночью</span></div></div></div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="color:var(--brand)"></i><span id="toastText"></span></div>
+
+<script>
+var HA_URL=window.location.origin,HA_WS=window.location.origin.replace('http','ws')+'/api/websocket';
+var LONG_LIVED_TOKEN='360ae41565ea5b39fbf47a2b53fa58ed2f3cfca442840cf99291ea0f930167ddbdb4a34b59758a7050bedea343d614252264e64ac90905d5b0e552ec406eb3a8';
+var CLIENT_ID='http://213.21.222.43:8124/',accessToken=null,ws=null,wsMsgId=1,entities={};
+var SW_LEFT='switch.0xa4c13882b2079b75_left',SW_RIGHT='switch.0xa4c13882b2079b75_right',BREAKER='switch.0x781c9dfffe2207d7';
+var Z2M_ST='binary_sensor.zigbee2mqtt_bridge_connection_state';
+var activeScene=null,boilerTarget=65;
+
+// ====== Init ======
+async function init(){
+  updateClock();setInterval(updateClock,30000);
+  await getToken();await fetchInitialStates();
+  render();connectWS();pollStates();
+  setTimeout(loadSparkData,500);
+}
+async function getToken(){
+  accessToken='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJkYjk4ZmZlNmZmNjI0NjNlODNiMmFiNDQyOTg5ZjJhNCIsImlhdCI6MTc4NjQwODkzNywiZXhwIjoyMTAxNzY4OTM3fQ.Tfkh06oLViJ78PirV7WS-9zK-hCbvkStM0mtZtA9oi0';
+  return;
+  var c=localStorage.getItem('ha_access_token');
+  if(c){try{var d=JSON.parse(c);if(d.expires>Date.now()){accessToken=d.token;return}}catch(e){}}
+  var f=new URLSearchParams();f.append('grant_type','refresh_token');f.append('refresh_token',LONG_LIVED_TOKEN);f.append('client_id',CLIENT_ID);
+  var r=await fetch(HA_URL+'/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:f});
+  if(!r.ok)throw new Error('Token');
+  var d=await r.json();accessToken=d.access_token;
+  localStorage.setItem('ha_access_token',JSON.stringify({token:accessToken,expires:Date.now()+d.expires_in*1000*0.8}));
+}
+async function fetchInitialStates(){
+  var r=await fetch(HA_URL+'/api/states',{headers:{'Authorization':'Bearer '+accessToken}});
+  if(!r.ok)throw new Error('API');
+  var s=await r.json();entities={};for(var i=0;i<s.length;i++)entities[s[i].entity_id]=s[i];
+}
+
+// ====== WebSocket ======
+function connectWS(){
+  try{
+    ws=new WebSocket(HA_WS);
+    ws.onopen=function(){
+      ws.send(JSON.stringify({type:'auth',access_token:accessToken}));
+      updateStatus(true);
+    };
+    ws.onmessage=function(ev){
+      var msg=JSON.parse(ev.data);
+      if(msg.type==='auth_ok'){
+        ws.send(JSON.stringify({id:1,type:'subscribe_events',event_type:'state_changed'}));
+      }
+      if(msg.type==='event'&&msg.event&&msg.event.event_type==='state_changed'){
+        var nc=msg.event.data.new_state;
+        if(!nc)return;
+        var eid=nc.entity_id,oldEnt=entities[eid];
+        entities[eid]=nc;
+        if(!oldEnt||oldEnt.state!==nc.state)onStateChanged(eid);
+      }
+    };
+    ws.onclose=function(){updateStatus(false);setTimeout(connectWS,5000)};
+    ws.onerror=function(){ws.close()};
+  }catch(e){updateStatus(false);setTimeout(connectWS,5000)}
+}
+
+async function pollStates(){
+  try {
+    var r = await fetch(HA_URL+'/api/states', {headers:{'Authorization':'Bearer '+accessToken}});
+    if(!r.ok){updateStatus(false);setTimeout(pollStates,5000);return;}
+    var s = await r.json(), changed = false;
+    for(var i=0;i<s.length;i++){
+      var eid = s[i].entity_id, oldEnt = entities[eid];
+      entities[eid] = s[i];
+      if(!oldEnt || oldEnt.state !== s[i].state){
+        onStateChanged(eid);
+        changed = true;
+      }
+    }
+    updateStatus(true);
+  }catch(e){updateStatus(false)}
+  setTimeout(pollStates, 2000);
+}
+function onStateChanged(eid){
+  if(eid===SW_LEFT||eid===SW_RIGHT||eid===BREAKER)updateAllToggles();
+  if(eid.indexOf('0x781c9dfffe2207d7')!==-1){updateBreakerSensors();updateBoilerTemp()};if(eid.indexOf('smarttherm')!==-1)updateBoilerCard()
+  if(eid===SW_LEFT||eid===SW_RIGHT||eid===BREAKER)updateHeroStats();
+}
+
+// ====== Toggle ======
+async function toggleDevice(entityId){
+  var st=entities[entityId]?entities[entityId].state:'off';
+  var d=entityId.split('.')[0],sv=(st==='on'||st==='open')?'turn_off':'turn_on';
+  try{
+    var r=await fetch(HA_URL+'/api/services/'+d+'/'+sv,{method:'POST',headers:{'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({entity_id:entityId})});
+    if(!r.ok)throw new Error('fail');
+    entities[entityId].state=(sv==='turn_on')?'on':'off';updateAllToggles();
+  }catch(e){updateAllToggles()}
+}
+
+// ====== Scenes (in hero) ======
+async function activateScene(id){
+  activeScene=id;
+  var cards=document.querySelectorAll('.hscene');for(var i=0;i<cards.length;i++)cards[i].classList.remove('active');
+  var el=document.getElementById('hscene-'+id);if(el)el.classList.add('active');
+
+  if(id==='leave'){
+    // Turn OFF: breaker + both lights
+    if(getState(BREAKER)==='on')toggleDevice(BREAKER);
+    if(getState(SW_LEFT)==='on')toggleDevice(SW_LEFT);
+    if(getState(SW_RIGHT)==='on')toggleDevice(SW_RIGHT);
+    showToast('Я ухожу — всё выключено');
+  }else if(id==='home'){
+    // Turn ON: breaker + both lights
+    if(getState(BREAKER)==='off')toggleDevice(BREAKER);
+    if(getState(SW_LEFT)==='off')toggleDevice(SW_LEFT);
+    if(getState(SW_RIGHT)==='off')toggleDevice(SW_RIGHT);
+    showToast('Я дома — свет включён');
+  }else if(id==='night'){
+    showToast('Ночь — режим активирован');
+  }else if(id==='guests'){
+    showToast('Гости — яркий свет');
+  }
+}
+
+// ====== Spark data ======
+async function loadSparkData(){
+  var now=new Date(),start=new Date(now-86400000);
+  try{
+    var r=await fetch(HA_URL+'/api/history/period/'+start.toISOString()+'?filter_entity_id=sensor.0x781c9dfffe2207d7_temperature,sensor.0x781c9dfffe2207d7_voltage&minimal_response&no_attributes',{headers:{'Authorization':'Bearer '+accessToken}});
+    if(!r.ok)return;
+    var data=await r.json();
+    for(var i=0;i<data.length;i++){
+      var pts=data[i];if(!pts||!pts.length)continue;
+      var eid=pts[0].entity_id,vals=[];
+      for(var j=0;j<pts.length;j++){var v=parseFloat(pts[j].state);if(!isNaN(v))vals.push(v)}
+      if(vals.length<2)continue;
+      if(eid.indexOf('temperature')!==-1)drawSpark('spark-temp',vals,'var(--coral)');
+      else if(eid.indexOf('voltage')!==-1)drawSpark('spark-volt',vals,'#3B82F6');
+    }
+  }catch(e){console.log('Spark load err:',e)}
+}
+function drawSpark(id,vals,color){
+  var c=document.getElementById(id);if(!c)return;
+  var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),range=max-min||1;
+  var h='';for(var i=0;i<vals.length;i++){
+    var hh=Math.round(6+(vals[i]-min)/range*38);
+    h+='<div class="spark-bar" style="height:'+hh+'px;background:'+color+';opacity:'+(0.45+i/vals.length*0.55)+'" title="'+vals[i].toFixed(1)+'"></div>';
+  }
+  c.innerHTML=h;
+  // Add ticks
+  var ticks=c.parentNode.querySelector('.spark-ticks');
+  if(ticks){ticks.innerHTML='<span>'+min.toFixed(0)+'</span><span></span><span></span><span>'+max.toFixed(0)+'</span>'}
+}
+
+// ====== Render ======
+function render(){
+  var m=document.getElementById('mainContent');
+  m.innerHTML=
+    renderHero()+
+    '<div class="sec-label">Безопасность</div>'+renderSafety()+
+    '<div class="sec-label" style="margin-top:2px">Устройства</div>'+renderLightSwitch()+renderBreaker()+
+    '<div class="sec-label" style="margin-top:6px">Отопление</div>'+renderBoiler()+
+    '<div class="sec-label" style="margin-top:6px">Камеры</div>'+renderCameras()+
+    '<div class="sec-label" style="margin-top:6px">Система</div>'+renderSun();
+  var cards=m.querySelectorAll('.card,.camera-box,.safety-item');
+  for(var i=0;i<cards.length;i++){cards[i].classList.add('anim');cards[i].style.animationDelay=(0.03+i*0.02)+'s'}
+}
+
+function renderHero(){
+  var g=getState('sun.sun')==='above_horizon'?'Добрый день':'Добрый вечер';
+  return '<div class="hero card"><div class="hero-inner">'+
+    '<div class="hero-left">'+
+      '<div class="hero-greeting">'+g+', Михаил</div>'+
+      '<div class="hero-title">'+(getState(Z2M_ST)==='on'?'Система работает':'Часть устройств offline')+'</div>'+
+      '<div class="hero-temps">'+
+        '<div class="hero-temp"><div class="hero-temp-val indoor">22°</div><div class="hero-temp-lbl">Дома</div></div>'+
+        '<div class="hero-temp"><div class="hero-temp-val outdoor" id="outdoor-temp">+5°</div><div class="hero-temp-lbl">Улица</div></div>'+
+        '<div class="hero-temp"><div class="hero-temp-val boiler" id="boiler-room-temp">'+fmtValPlain('sensor.0x781c9dfffe2207d7_temperature')+'°</div><div class="hero-temp-lbl">Котельная</div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="hero-right">'+
+      '<div class="hscene'+(activeScene==='leave'?' active':'')+'" id="hscene-leave" onclick="activateScene(\'leave\')"><div class="hscene-ico"><i class="fas fa-door-open"></i></div><div class="hscene-lbl">Ухожу</div></div>'+
+      '<div class="hscene'+(activeScene==='home'?' active':'')+'" id="hscene-home" onclick="activateScene(\'home\')"><div class="hscene-ico"><i class="fas fa-house"></i></div><div class="hscene-lbl">Я дома</div></div>'+
+      '<div class="hscene'+(activeScene==='night'?' active':'')+'" id="hscene-night" onclick="activateScene(\'night\')"><div class="hscene-ico"><i class="fas fa-moon"></i></div><div class="hscene-lbl">Ночь</div></div>'+
+      '<div class="hscene'+(activeScene==='guests'?' active':'')+'" id="hscene-guests" onclick="activateScene(\'guests\')"><div class="hscene-ico"><i class="fas fa-champagne-glasses"></i></div><div class="hscene-lbl">Гости</div></div>'+
+    '</div>'+
+  '</div></div>';
+}
+
+function renderSafety(){
+  var its=[{icon:'fa-droplet',n:'Протечка',s:'Сухо',ok:true},{icon:'fa-fire',n:'Дым',s:'Норма',ok:true},{icon:'fa-wind',n:'Газ',s:'Норма',ok:true},{icon:'fa-door-closed',n:'Дверь',s:'Закрыта',ok:true}];
+  var h='<div class="safety-grid">';
+  for(var i=0;i<its.length;i++){var it=its[i];h+='<div class="safety-item"><div class="safety-dot '+(it.ok?'ok':'')+'"></div><i class="fas '+it.icon+' safety-icon"></i><div class="safety-name">'+it.n+'</div><div class="safety-st">'+it.s+'</div></div>'}
+  return h+'</div>';
+}
+
+function renderLightSwitch(){
+  var l=getState(SW_LEFT)==='on',r=getState(SW_RIGHT)==='on',a=getState(SW_LEFT)!=='unavailable';
+  return '<div class="card">'+
+    '<div class="card-header">'+
+      '<div class="card-header-icon '+(a?'ok':'off')+'"><i class="fas fa-lightbulb"></i></div>'+
+      '<div class="card-header-text"><div class="card-title">Выключатель света</div><div class="card-sub">2-канальный Zigbee · '+(a?'В сети':'Нет связи')+'</div></div>'+
+      '<div class="badge '+(a?'online':'offline')+'">'+(a?'В сети':'Нет связи')+'</div>'+
+    '</div>'+
+    '<div class="dev-row">'+
+      '<div style="flex:1;min-width:0"><div class="dev-row-name">Ванная</div><div class="dev-row-sub"></div></div>'+
+      '<div class="toggle-track'+(l?' active':'')+'" onclick="toggleDevice(\''+SW_LEFT+'\')"><div class="toggle-thumb"></div></div>'+
+      '<span style="font-size:11px;font-weight:600;width:24px;text-align:right;color:'+(l?'var(--brand)':'#9CA3AF')+'">'+(l?'ON':'OFF')+'</span>'+
+    '</div>'+
+    '<div class="dev-row">'+
+      '<div style="flex:1;min-width:0"><div class="dev-row-name">Не используется</div><div class="dev-row-sub"></div></div>'+
+      '<div class="toggle-track'+(r?' active':'')+'" onclick="toggleDevice(\''+SW_RIGHT+'\')"><div class="toggle-thumb"></div></div>'+
+      '<span style="font-size:11px;font-weight:600;width:24px;text-align:right;color:'+(r?'var(--brand)':'#9CA3AF')+'">'+(r?'ON':'OFF')+'</span>'+
+    '</div></div>';
+}
+
+function renderBreaker(){
+  var on=getState(BREAKER)==='on',a=getState(BREAKER)!=='unavailable';
+  var pw=fmtVal('sensor.0x781c9dfffe2207d7_power','W'),vv=fmtVal('sensor.0x781c9dfffe2207d7_voltage','V'),cc=fmtVal('sensor.0x781c9dfffe2207d7_current','A');
+  var en=fmtVal('sensor.0x781c9dfffe2207d7_energy','kWh',3),tp=fmtVal('sensor.0x781c9dfffe2207d7_temperature','°C',1);
+  return '<div class="card">'+
+    '<div class="card-header">'+
+      '<div class="card-header-icon '+(a?(on?'ok':'info'):'off')+'"><i class="fas fa-bolt"></i></div>'+
+      '<div class="card-header-text"><div class="card-title">Автомат (УЗМ)</div><div class="card-sub">Zigbee · '+(a?'В сети':'Нет связи')+'</div></div>'+
+      '<span class="badge '+(a?'online':'offline')+'">'+(a?'В сети':'Нет связи')+'</span>'+
+      '<div class="toggle-track'+(on?' active':'')+'" onclick="toggleDevice(\''+BREAKER+'\')"><div class="toggle-thumb"></div></div>'+
+    '</div>'+
+    '<div class="stats-grid">'+
+      '<div class="stat-cell power"><div class="stat-cell-val" id="breaker-power">'+pw+'</div><div class="stat-cell-lbl">Мощность</div></div>'+
+      '<div class="stat-cell voltage"><div class="stat-cell-val" id="breaker-voltage">'+vv+'</div><div class="stat-cell-lbl">Напряжение</div></div>'+
+      '<div class="stat-cell"><div class="stat-cell-val" id="breaker-current">'+cc+'</div><div class="stat-cell-lbl">Ток</div></div>'+
+    '</div>'+
+    '<div class="stats-grid" style="border-top:none;padding-top:0;grid-template-columns:repeat(2,minmax(0,1fr))">'+
+      '<div class="stat-cell"><div class="stat-cell-val">'+en+'</div><div class="stat-cell-lbl">Энергия</div></div>'+
+      '<div class="stat-cell"><div class="stat-cell-val">'+tp+'</div><div class="stat-cell-lbl">Температура</div></div>'+
+    '</div>'+
+    '<div class="spark-section">'+
+      '<div class="spark-toggle" onclick="toggleSpark(this,\'spark-charts-breaker\')"><i class="fas fa-chevron-down"></i>Графики за 24ч</div>'+
+      '<div class="spark-charts" id="spark-charts-breaker">'+
+        '<div class="spark-row">'+
+          '<div class="spark-box"><div class="spark-box-title">Температура <b>'+tp+'</b></div><div class="spark-bars" id="spark-temp"></div><div class="spark-ticks"></div></div>'+
+          '<div class="spark-box"><div class="spark-box-title">Напряжение <b>'+vv+'</b></div><div class="spark-bars" id="spark-volt"></div><div class="spark-ticks"></div></div>'+
+        '</div></div></div></div>';
+}
+
+function toggleSpark(el,id){el.classList.toggle('open');document.getElementById(id).classList.toggle('open')}
+
+function getBoilerTarget(){
+  var e=entities['climate.smarttherm_kotel'];
+  if(e&&e.attributes&&e.attributes.temperature)return Number(e.attributes.temperature).toFixed(0);
+  return boilerTarget||'40';
+}
+function updateBoilerCard(){
+  var card=document.getElementById('boiler-card');
+  if(!card)return;
+  card.outerHTML=renderBoiler();
+}
+function renderBoiler(){
+  var bt=getBoilerTarget();
+  var tp=fmtValPlain('sensor.smarttherm_temperatura_teplonositelia');
+  var mod=fmtValPlain('sensor.smarttherm_moduliatsiia');
+  var f=getState('binary_sensor.smarttherm_gorelka')==='on';
+  var ot=getState('binary_sensor.smarttherm_opentherm')==='on';
+  var ch=getState('binary_sensor.smarttherm_otoplenie')==='on';
+  var hw=getState('binary_sensor.smarttherm_goriachaia_voda')==='on';
+  var r=getState('switch.smarttherm_rele')==='on';
+  var err=getState('sensor.smarttherm_oshibki');
+  
+  return '<div class="card" id="boiler-card">'+
+    '<div class="card-header">'+
+      '<div class="card-header-icon '+(ot?'ok':'warn')+'"><i class="fas fa-temperature-half"></i></div>'+
+      '<div class="card-header-text"><div class="card-title">SmartTherm \u00b7 Котёл</div><div class="card-sub">OpenTherm '+(ot?'Онлайн':'Ошибка')+' \u00b7 Модуляция '+mod+'%</div></div>'+
+      '<div class="badge '+(ot?'online':'offline')+'">'+(ot?'Онлайн':'Офлайн')+'</div>'+
+    '</div>'+
+    '<div style="padding:0 16px 4px">'+
+      '<div class="boiler-stats-row">'+
+        '<div class="boiler-stat"><div class="boiler-stat-val supply">'+(tp!='\u2014'?tp+'\u00b0':'\u2014')+'</div><div class="boiler-stat-lbl">Теплоноситель</div></div>'+
+        '<div class="boiler-stat"><div class="boiler-stat-val" style="color:'+(f?'#E07A5F':'#6B7280')+';font-size:26px">'+(f?'\u{1F525}':'\u25CB')+'</div><div class="boiler-stat-lbl">Горелка</div></div>'+
+        '<div class="boiler-stat"><div class="boiler-stat-val" style="color:'+(ch?'var(--brand)':'#6B7280')+'">'+(ch?'Вкл':'Выкл')+'</div><div class="boiler-stat-lbl">Отопление</div></div>'+
+        '<div class="boiler-stat"><div class="boiler-stat-val" style="color:var(--accent)">'+mod+'%</div><div class="boiler-stat-lbl">Модуляция</div></div>'+
+      '</div>'+
+      '<div class="boiler-ctrl">'+
+        '<div style="margin-right:auto"><div class="boiler-ctrl-lbl">Температура котла</div><div class="boiler-ctrl-sub">SmartTherm v0.8.4</div></div>'+
+        '<button onclick="adjBoiler(-1)"><i class="fas fa-minus"></i></button>'+
+        '<span class="target-val" id="boiler-target">'+bt+'\u00b0</span>'+
+        '<button onclick="adjBoiler(1)"><i class="fas fa-plus"></i></button>'+
+        '<span class="badge '+(f?'online':'warn')+'" style="margin-left:auto">'+(f?'\u{1F525} Вкл':'Выкл')+'</span>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;padding:0 16px 6px">'+
+        '<span class="badge '+(r?'online':'')+'" style="font-size:9px">Реле: '+(r?'Вкл':'Выкл')+'</span>'+
+        '<span class="badge '+(hw?'online':'warn')+'" style="font-size:9px">ГВС: '+(hw?'Активно':'Нет')+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="stats-grid" style="grid-template-columns:1fr">'+
+      '<div class="stat-cell"><div class="stat-cell-val '+(err!='\u2014'&&err!='нет'?'':'')+'">'+(err=='\u2014'||err=='нет'?'Ошибок нет':err)+'</div><div class="stat-cell-lbl">Ошибки</div></div>'+
+    '</div>'+
+    '<div class="spark-section" style="border-top:none;padding:0 0 4px">'+
+      '<div class="spark-toggle" onclick="toggleSpark(this,\'boiler-pid\')"><i class="fas fa-chevron-down"></i>PID-регулятор</div>'+
+      '<div class="spark-charts" id="boiler-pid">'+
+        '<div class="stats-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--border)">'+
+          '<div class="stat-cell"><div class="stat-cell-val" style="font-size:13px">'+fmtValPlain('sensor.smarttherm_dp')+'</div><div class="stat-cell-lbl">dP</div></div>'+
+          '<div class="stat-cell"><div class="stat-cell-val" style="font-size:13px">'+fmtValPlain('sensor.smarttherm_di')+'</div><div class="stat-cell-lbl">dI</div></div>'+
+          '<div class="stat-cell"><div class="stat-cell-val" style="font-size:13px">'+fmtValPlain('sensor.smarttherm_dd')+'</div><div class="stat-cell-lbl">dD</div></div>'+
+          '<div class="stat-cell"><div class="stat-cell-val" style="font-size:13px">'+fmtValPlain('sensor.smarttherm_u')+'</div><div class="stat-cell-lbl">U</div></div>'+
+          '<div class="stat-cell"><div class="stat-cell-val" style="font-size:13px">'+fmtValPlain('sensor.smarttherm_u0')+'</div><div class="stat-cell-lbl">U0</div></div>'+
+        '</div>'+
+      '</div>'+
+    '</div></div>';
+}
+
+async function adjBoiler(d){
+  var bt=getBoilerTarget();
+  var nt=Math.max(40,Math.min(80,Number(bt)+d));
+  boilerTarget=nt;
+  var el=document.getElementById('boiler-target');if(el)el.textContent=nt+'\u00b0';
+  try{
+    await fetch(HA_URL+'/api/services/climate/set_temperature',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
+      body:JSON.stringify({entity_id:'climate.smarttherm_kotel',temperature:nt})
+    });
+  }catch(e){console.log('Boiler set err:',e)}
+}
+
+function renderCameras(){
+  return '<div class="cameras-grid">'+
+    '<div class="camera-box">'+
+      '<div class="cam-bg" style="background:linear-gradient(160deg,#1a2a1a 0%,#0d1a0d 50%,#1a1a0d 100%);display:flex;align-items:center;justify-content:center">'+
+        '<div style="text-align:center"><i class="fas fa-tree" style="font-size:40px;color:rgba(255,255,255,.06)"></i><div style="font-size:10px;color:rgba(255,255,255,.1);margin-top:6px">Участок</div></div>'+
+      '</div>'+
+      '<div class="cam-badge"><div class="live-dot"></div><span style="font-size:9px;color:#fff;font-weight:600">LIVE</span></div>'+
+      '<div class="cam-model">Hikvision DS-2CV</div>'+
+      '<div class="cam-info"><div class="cam-name">Участок — вход</div><div class="cam-sub">1080p · ИК 30м · IP67</div></div>'+
+    '</div>'+
+    '<div class="camera-box">'+
+      '<div class="cam-bg" style="background:linear-gradient(160deg,#1a1a2a 0%,#0d0d1a 50%,#1a0d1a 100%);display:flex;align-items:center;justify-content:center">'+
+        '<div style="text-align:center"><i class="fas fa-door-open" style="font-size:40px;color:rgba(255,255,255,.06)"></i><div style="font-size:10px;color:rgba(255,255,255,.1);margin-top:6px">Видеозвонок</div></div>'+
+      '</div>'+
+      '<div class="cam-badge"><div class="live-dot"></div><span style="font-size:9px;color:#fff;font-weight:600">LIVE</span></div>'+
+      '<div class="cam-model">Reolink 2K</div>'+
+      '<div class="cam-info"><div class="cam-name">Видеозвонок</div><div class="cam-sub">2K · 180° · Wi-Fi</div></div>'+
+    '</div>'+
+    '<div class="camera-box cam-ir">'+
+      '<div class="cam-bg" style="background:linear-gradient(160deg,#0a1a0a 0%,#050a05 50%,#0a0a0a 100%);display:flex;align-items:center;justify-content:center">'+
+        '<div style="text-align:center"><i class="fas fa-fire" style="font-size:40px;color:rgba(0,255,80,.05)"></i><div style="font-size:10px;color:rgba(0,255,80,.08);margin-top:6px">Котельная</div></div>'+
+      '</div>'+
+      '<div class="cam-ir-overlay"></div><div class="cam-ir-vignette"></div>'+
+      '<div class="cam-badge"><div class="live-dot" style="background:#00ff50;box-shadow:0 0 6px rgba(0,255,80,.6)"></div><span style="font-size:9px;color:#00ff50;font-weight:600">REC</span></div>'+
+      '<div class="cam-model" style="color:rgba(0,255,80,.4)">CAM-03</div>'+
+      '<div class="cam-info"><div class="cam-name" style="color:rgba(0,255,80,.8)">Котельная — ИК</div><div class="cam-sub" style="color:rgba(0,255,80,.4)">Датчик движения · 24/7</div></div>'+
+    '</div></div>';
+}
+
+function renderSun(){
+  var st=getState('sun.sun'),d=st==='above_horizon';
+  var sunLabel=d?'Над горизонтом':'За горизонтом';
+  var rise=fmtTime(getState('sensor.sun_next_rising')),set=fmtTime(getState('sensor.sun_next_setting')),dawn=fmtTime(getState('sensor.sun_next_dawn'));
+  // Calculate day length
+  var rv=getState('sensor.sun_next_rising'),sv=getState('sensor.sun_next_setting');
+  var dayLen='';
+  if(rv&&sv&&rv!=='unknown'&&sv!=='unknown'){
+    var diff=(new Date(sv)-new Date(rv))/3600000;dayLen=diff.toFixed(1)+' ч';
+  }
+  return '<div class="card">'+
+    '<div class="card-header">'+
+      '<div class="card-header-icon info"><i class="fas '+(d?'fa-sun':'fa-moon')+'" style="color:'+(d?'var(--accent)':'#6B7280')+'"></i></div>'+
+      '<div class="card-header-text"><div class="card-title">Солнце</div><div class="card-sub">'+(d?'Световой день':'Ночь')+' · Калужская область</div></div>'+
+      '<span class="badge '+(d?'online':'warn')+'">'+sunLabel+'</span>'+
+    '</div>'+
+    '<div class="stats-grid">'+
+      '<div class="stat-cell"><div class="stat-cell-val">'+rise+'</div><div class="stat-cell-lbl">Рассвет</div></div>'+
+      '<div class="stat-cell"><div class="stat-cell-val">'+set+'</div><div class="stat-cell-lbl">Закат</div></div>'+
+      '<div class="stat-cell"><div class="stat-cell-val">'+dawn+'</div><div class="stat-cell-lbl">Заря</div></div>'+
+    '</div>'+
+    (dayLen?'<div style="padding:0 16px 12px;display:flex;justify-content:space-between;font-size:10px;color:#9CA3AF"><span>Световой день: <b style="color:var(--ink)">'+dayLen+'</b></span><span style="color:var(--coral)">+18° днём</span><span style="color:#6B7280">+8° ночью</span></div>':'')+
+  '</div>';
+}
+
+// ====== Helpers ======
+function updateAllToggles(){
+  var ts=document.querySelectorAll('.toggle-track');
+  for(var i=0;i<ts.length;i++){
+    var t=ts[i],m=(t.getAttribute('onclick')||'').match(/toggleDevice\('([^']+)'\)/);
+    if(!m)continue;
+    var st=entities[m[1]]?entities[m[1]].state:'off';
+    if(st==='on')t.classList.add('active');else t.classList.remove('active');
+    var lbl=t.nextElementSibling;
+    if(lbl&&(lbl.textContent.trim()==='ON'||lbl.textContent.trim()==='OFF')){lbl.textContent=st==='on'?'ON':'OFF';lbl.style.color=st==='on'?'var(--brand)':'#9CA3AF'}
+  }
+}
+function updateBreakerSensors(){
+  var pw=document.getElementById('breaker-power'),vv=document.getElementById('breaker-voltage'),cc=document.getElementById('breaker-current');
+  if(pw)pw.textContent=fmtVal('sensor.0x781c9dfffe2207d7_power','W');
+  if(vv)vv.textContent=fmtVal('sensor.0x781c9dfffe2207d7_voltage','V');
+  if(cc)cc.textContent=fmtVal('sensor.0x781c9dfffe2207d7_current','A');
+}
+function updateBoilerTemp(){
+  var el=document.getElementById('boiler-room-temp');if(el)el.textContent=fmtValPlain('sensor.0x781c9dfffe2207d7_temperature')+'°';
+}
+function updateHeroStats(){}
+function getState(eid){var e=entities[eid];return e?e.state:'unknown'}
+function fmtVal(eid,u,dec){
+  var v=parseFloat(getState(eid));if(isNaN(v))return'—';
+  if(dec===undefined)dec=(u==='A'||u==='kWh')?2:1;return v.toFixed(dec)+' '+u
+}
+function fmtValPlain(eid){var v=parseFloat(getState(eid));return isNaN(v)?'—':v.toFixed(1)}
+function fmtTime(iso){
+  if(!iso||iso==='unknown')return'—';
+  try{var d=new Date(iso);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}catch(e){return'—'}
+}
+function updateClock(){var n=new Date();document.getElementById('clock').textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)}
+function updateStatus(on){var d=document.getElementById('haDot'),s=document.getElementById('haStatus');d.className='topbar-dot '+(on?'online':'offline');s.textContent=on?'Online':'Offline'}
+function showToast(m){var t=document.getElementById('toast');document.getElementById('toastText').textContent=m;t.classList.add('show');clearTimeout(t._timeout);t._timeout=setTimeout(function(){t.classList.remove('show')},2500)}
+async function fullReload(){
+  var btn=document.querySelector('.refresh-btn i');btn.classList.add('fa-spin');
+  try{await fetchInitialStates();updateAllToggles();updateBreakerSensors();updateBoilerTemp();loadSparkData()}catch(e){}
+  setTimeout(function(){btn.classList.remove('fa-spin')},600)
+}
+
+init();
+</script>
+
+
+</body></html>
