@@ -1,0 +1,11 @@
+- id: "cube_test_action"
+  alias: "🎲 Кубик — тест"
+  trigger:
+    - platform: state
+      entity_id: sensor.cube_action
+  action:
+    - service: notify.persistent_notification
+      data:
+        title: "Кубик сработал!"
+        message: "Жест: {{ trigger.to_state.state }}"
+  mode: queued

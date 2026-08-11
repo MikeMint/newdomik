@@ -1,0 +1,50 @@
+homeassistant:
+  enabled: true
+mqtt:
+  server: mqtt://localhost:1883
+  base_topic: zigbee2mqtt
+serial:
+  port: tcp://192.168.0.192:6638
+  adapter: ezsp
+frontend:
+  enabled: true
+  port: 8080
+advanced:
+  channel: 15
+  network_key:
+    - 95
+    - 130
+    - 94
+    - 59
+    - 90
+    - 7
+    - 33
+    - 42
+    - 240
+    - 97
+    - 24
+    - 231
+    - 139
+    - 238
+    - 245
+    - 132
+  log_level: info
+  last_seen: ISO_8601
+availability:
+  enabled: true
+  active:
+    timeout: 1
+  passive:
+    timeout: 1500
+device_options: {}
+version: 5
+devices:
+  '0x54ef441000ea1c6c':
+    friendly_name: Кубик Aqara
+    legacy: false
+    debounce: 0
+    filtered_attributes: []
+  '0xa4c13882b2079b75':
+    friendly_name: Выключатель света
+  '0x781c9dfffe2207d7':
+    friendly_name: '0x781c9dfffe2207d7'

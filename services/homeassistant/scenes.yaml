@@ -1,0 +1,9 @@
+- id: "ya_uhoghu_gasi_vseh"
+  name: "Я ухожу гаси всех"
+  entities:
+    switch.0x781c9dfffe2207d7:
+      state: "off"
+    switch.0xa4c13882b2079b75_left:
+      state: "off"
+    switch.0xa4c13882b2079b75_right:
+      state: "off"

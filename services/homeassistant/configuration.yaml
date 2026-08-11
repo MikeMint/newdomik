@@ -1,0 +1,136 @@
+# Loads default set of integrations. Do not remove.
+# default_config replaced with individual integrations (broken ones disabled)
+# broken on this host: assist_pipeline, bluetooth, cloud, usb
+
+automation:
+backup:
+counter:
+dhcp:
+energy:
+frontend:
+history:
+homeassistant_alerts:
+image_upload:
+input_boolean:
+input_button:
+input_datetime:
+input_number:
+input_select:
+input_text:
+logbook:
+logger:
+map:
+media_source:
+mobile_app:
+my:
+network:
+person:
+schedule:
+script:
+ssdp:
+stream:
+sun:
+system_health:
+tag:
+timer:
+trace:
+tts:
+update:
+wake_word:
+webhook:
+zone:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+# Enable YAML dashboards
+lovelace:
+  mode: yaml
+  dashboards:
+    smart-home:
+      mode: yaml
+      title: "Умный дом"
+      icon: mdi:home-automation
+      show_in_sidebar: true
+      filename: ui-lovelace.yaml
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Friendly aliases for voice control
+customize:
+  switch.0x781c9dfffe2207d7:
+    device_class: outlet
+    friendly_name: "Автомат"
+  switch.0xa4c13882b2079b75_left:
+    friendly_name: "Свет верхний"
+  switch.0xa4c13882b2079b75_right:
+    friendly_name: "Свет нижний"
+
+template:
+  - switch:
+      - name: "Свет верхний"
+        unique_id: "svet_verhniy"
+        turn_on:
+          service: switch.turn_on
+          target:
+            entity_id: switch.0xa4c13882b2079b75_left
+        turn_off:
+          service: switch.turn_off
+          target:
+            entity_id: switch.0xa4c13882b2079b75_left
+      - name: "Свет нижний"
+        unique_id: "svet_nizhniy"
+        turn_on:
+          service: switch.turn_on
+          target:
+            entity_id: switch.0xa4c13882b2079b75_right
+        turn_off:
+          service: switch.turn_off
+          target:
+            entity_id: switch.0xa4c13882b2079b75_right
+      - name: "Автомат"
+        unique_id: "avtomat"
+        turn_on:
+          service: switch.turn_on
+          target:
+            entity_id: switch.0x781c9dfffe2207d7
+        turn_off:
+          service: switch.turn_off
+          target:
+            entity_id: switch.0x781c9dfffe2207d7
+
+# MQTT sensors for Aqara Cube — catch ALL events directly
+mqtt:
+  sensor:
+    - name: "Cube Action"
+      state_topic: "zigbee2mqtt/0x54ef441000ea1c6c/action"
+      unique_id: "cube_action_direct"
+    - name: "Cube Angle"
+      state_topic: "zigbee2mqtt/0x54ef441000ea1c6c"
+      value_template: "{{ value_json.action_angle }}"
+      unique_id: "cube_angle_direct"
+    - name: "Cube Side"
+      state_topic: "zigbee2mqtt/0x54ef441000ea1c6c"
+      value_template: "{{ value_json.side }}"
+      unique_id: "cube_side_direct"
+
+# HTTP configuration
+http:
+  cors_allowed_origins:
+    - http://192.168.1.53:8080
+    - http://192.168.1.53:8123
+    - http://localhost:8080
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+
+# Weather from Open-Meteo (Obninsk)
+weather:
+  - platform: openmeteo
+    name: Obninsk Weather
+    latitude: 55.09
+    longitude: 36.61
