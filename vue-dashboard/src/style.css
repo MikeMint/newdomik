@@ -1,0 +1,42 @@
+:root {
+  --bg: #F5F4F1;
+  --card: #FFFFFF;
+  --border: #E8E6E1;
+  --brand: #2E8A68;
+  --accent: #D4943A;
+  --coral: #E07A5F;
+  --ink: #1A1D21;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Manrope', 'Inter', sans-serif;
+  min-height: 100vh;
+}
+
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 12px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.sec-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9CA3AF;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
